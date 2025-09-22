@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance System</title>
+    <style>
+        :root {
+            --primary: #075e54;
+            --secondary: #128c7e;
+            --accent: #25d366;
+            --light: #ece5dd;
+            --dark: #054d44;
+            --muted: #808080;
+            --danger: #dc3545;
+            --warning: #ffc107;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #075e54, #128c7e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .output-section {
+            background-color: var(--light);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .section-title {
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.2);
+        }
+        
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.2);
+        }
+        
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background-color: var(--secondary);
+        }
+        
+        .result-box {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .result-value {
+            font-weight: 500;
+            color: var(--primary);
+        }
+        
+        .whatsapp-preview {
+            background-color: #dcf8c6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+        }
+        
+        .whatsapp-preview:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 15px 15px 0;
+            border-color: transparent #25d366 transparent transparent;
+        }
+        
+        .message-content {
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+        
+        .icon {
+            font-size: 24px;
+        }
+        
+        .info-text {
+            background-color: #ffeaa7;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #d35400;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="icon">📊</span> AI Attendance System</h1>
+            <p>Track class attendance and send reports via WhatsApp</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2 class="section-title"><span class="icon">📝</span> Input Details</h2>
+                
+                <div class="form-group">
+                    <label for="totalStudents">Total Number of Students</label>
+                    <input type="number" id="totalStudents" placeholder="Enter total students" min="1" value="50">
+                </div>
+                
+                <div class="form-group">
+                    <label for="absentRolls">Absent Roll Numbers (comma separated)</label>
+                    <textarea id="absentRolls" placeholder="Example: 5, 12, 23, 37"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="className">Class Name/Subject</label>
+                    <input type="text" id="className" placeholder="Example: Mathematics 101">
+                </div>
+                
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date">
+                </div>
+                
+                <button id="calculateBtn">
+                    <span class="icon">📱</span> Calculate & Prepare WhatsApp Message
+                </button>
+                
+                <div class="info-text">
+                    <strong>Note:</strong> This tool prepares a WhatsApp message with the attendance data. 
+                    You'll need to manually send it to your WhatsApp group.
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <h2 class="section-title"><span class="icon">📋</span> Attendance Results</h2>
+                
+                <div class="result-box">
+                    <div class="result-item">
+                        <span class="result-label">Total Students:</span>
+                        <span class="result-value" id="totalOutput">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Absent Students:</span>
+                        <span class="result-value" id="absentOutput">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Present Students:</span>
+                        <span class="result-value" id="presentOutput">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Attendance Percentage:</span>
+                        <span class="result-value" id="percentageOutput">-</span>
+                    </div>
+                </div>
+                
+                <h2 class="section-title"><span class="icon">💬</span> WhatsApp Message</h2>
+                
+                <div class="whatsapp-preview">
+                    <div class="message-content" id="whatsappMessage">
+                        Your prepared message will appear here after calculation.
+                    </div>
+                </div>
+                
+                <button id="sendBtn" disabled>
+                    <span class="icon">📤</span> Open WhatsApp to Send
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to today
+            const today = new Date();
+            const formattedDate = today.toISOString().substr(0, 10);
+            document.getElementById('date').value = formattedDate;
+            
+            // Calculate button event
+            document.getElementById('calculateBtn').addEventListener('click', function() {
+                calculateAttendance();
+            });
+            
+            // Send button event
+            document.getElementById('sendBtn').addEventListener('click', function() {
+                sendWhatsAppMessage();
+            });
+        });
+        
+        function calculateAttendance() {
+            // Get input values
+            const totalStudents = parseInt(document.getElementById('totalStudents').value) || 0;
+            const absentRollsInput = document.getElementById('absentRolls').value;
+            const className = document.getElementById('className').value || 'Class';
+            const date = document.getElementById('date').value;
+            
+            // Validate inputs
+            if (totalStudents <= 0) {
+                alert('Please enter a valid number of total students.');
+                return;
+            }
+            
+            // Parse absent roll numbers
+            let absentRolls = [];
+            if (absentRollsInput.trim() !== '') {
+                absentRolls = absentRollsInput.split(',')
+                    .map(roll => roll.trim())
+                    .filter(roll => roll !== '')
+                    .map(roll => isNaN(roll) ? roll : parseInt(roll));
+            }
+            
+            const absentCount = absentRolls.length;
+            const presentCount = totalStudents - absentCount;
+            const percentage = totalStudents > 0 ? ((presentCount / totalStudents) * 100).toFixed(2) : 0;
+            
+            // Update result outputs
+            document.getElementById('totalOutput').textContent = totalStudents;
+            document.getElementById('absentOutput').textContent = absentCount + ' (' + absentRolls.join(', ') + ')';
+            document.getElementById('presentOutput').textContent = presentCount;
+            document.getElementById('percentageOutput').textContent = percentage + '%';
+            
+            // Format date for display
+            const formattedDate = new Date(date).toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Generate WhatsApp message
+            let message = 📊 *${className} Attendance Report* 📊\n;
+            message += Date: ${formattedDate}\n\n;
+            message += 👨‍🎓 Total Students: ${totalStudents}\n;
+            message += ✅ Present: ${presentCount}\n;
+            message += ❌ Absent: ${absentCount}\n;
+            message += 📈 Attendance: ${percentage}%\n\n;
+            
+            if (absentCount > 0) {
+                message += Absent Roll Numbers: ${absentRolls.join(', ')}\n\n;
+            }
+            
+            message += _Report generated by Smart Attendance System_;
+            
+            // Update WhatsApp message preview
+            document.getElementById('whatsappMessage').textContent = message;
+            
+            // Enable send button
+            document.getElementById('sendBtn').disabled = false;
+            
+            // Store message for WhatsApp
+            window.whatsappData = {
+                message: message,
+                className: className,
+                date: formattedDate
+            };
+        }
+        
+        function sendWhatsAppMessage() {
+            if (!window.whatsappData) {
+                alert('Please calculate attendance first.');
+                return;
+            }
+            
+            const encodedMessage = encodeURIComponent(window.whatsappData.message);
+            const whatsappUrl = https://web.whatsapp.com/send?text=${encodedMessage};
+            
+            // Open WhatsApp in a new tab
+            window.open(whatsappUrl, '_blank');
+        }
+    </script>
+</body>
+</html>
